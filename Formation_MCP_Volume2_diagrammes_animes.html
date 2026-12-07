@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MCP en diagrammes animés - Volume 2</title>
+<style>
+:root{--bg:#f6f8fc;--card:#fff;--tx:#1b2333;--mut:#5b667a;--ac:#2e75b6;--ac2:#7c4dff;--ok:#2e9e5b;--ko:#d9453d;--line:#cfd7e6;--code:#eef2f9;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1424;--card:#171f35;--tx:#e8edf8;--mut:#9aa6c0;--ac:#5aa9ee;--ac2:#a58bff;--line:#334064;--code:#0b1020;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.55;padding:env(safe-area-inset-top,0) 14px env(safe-area-inset-bottom,0)}
+.w{max-width:960px;margin:0 auto;padding:22px 0 50px}h1{font-size:clamp(24px,4vw,38px);margin:0}.s{color:var(--mut);margin:4px 0 16px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:99px;padding:7px 14px;cursor:pointer;font:inherit;font-size:14px;transition:.2s}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+svg{width:100%;height:auto;display:block}.nd rect{fill:var(--card);stroke:var(--ac);stroke-width:2;transition:.3s}.nd text{fill:var(--tx);font-size:13px;text-anchor:middle}.nd.on rect{fill:var(--ac);stroke:var(--ac2)}.nd.on text{fill:#fff}
+.ed{stroke:var(--line);stroke-width:3;stroke-dasharray:6 5;fill:none;transition:.3s}.ed.on{stroke:var(--ac2);stroke-dasharray:none;stroke-width:4}
+.pk{fill:var(--ac2);filter:drop-shadow(0 0 6px var(--ac2))}.lb{fill:var(--ac2);font-size:12px;font-weight:700;text-anchor:middle}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.b{border:0;background:var(--ac);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit;font-size:14px}.b:disabled{opacity:.4;cursor:default}.b.g{background:var(--card);color:var(--tx);border:1px solid var(--line)}
+.dots{display:flex;gap:6px;flex:1;justify-content:center}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line);cursor:pointer;transition:.3s}.dots i.on{background:var(--ac2);transform:scale(1.3)}.dots i.d{background:var(--ac)}
+.ex{animation:in .4s both}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+pre{margin:8px 0 0;padding:12px;background:var(--code);border-radius:10px;overflow-x:auto;font:12.5px/1.5 "Courier New",monospace;min-height:60px}
+.t{font-weight:700;color:var(--ac)}.note{border-left:3px solid var(--ac2);padding:6px 12px;color:var(--mut);font-size:14px;margin-top:10px}
+.q{margin-top:10px}.q button{margin:4px 6px 0 0}.r{margin-top:6px;font-weight:700}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body><div class="w">
+<h1>MCP en diagrammes animés</h1>
+<p class="s">Volume 2 : une idée, un diagramme, une étape à la fois. Avancez avec « Suivant » et regardez le message circuler.</p>
+<div class="tabs" id="tabs"></div>
+<div class="card"><svg id="svg" viewBox="0 0 800 300" role="img" aria-label="Diagramme animé"></svg>
+<div class="ctl"><button class="b g" id="pv">Précédent</button><div class="dots" id="dots"></div><button class="b" id="nx">Suivant</button><button class="b g" id="ap">Lecture auto</button></div></div>
+<div class="card ex" id="ex"></div>
+<div class="card" id="qz"></div>
+</div>
+<script>
+const N={U:[70,150,'Utilisateur'],H:[250,150,'Host (Spring Boot)'],C:[430,150,'Client MCP'],S:[620,150,'Serveur MCP'],L:[250,50,'LLM'],D:[620,250,'Base scolaire']};
+const J=o=>JSON.stringify(o,null,2);
+const LESSONS=[
+{t:'1. Architecture',n:['U','H','L','C','S','D'],note:'Un Host (votre application) contient un client MCP par serveur. Le serveur expose des capacités ; il n\'est pas le LLM.',q:['Qui contient le client MCP ?','Le Host','Le serveur'],
+ s:[['U','H','Question','L\'utilisateur écrit : « Combien doit l\'élève 12 ? ». Le Host est l\'application qui orchestre tout.','"Combien doit l\'élève 12 ?"'],
+ ['H','L','Prompt + outils','Le Host envoie la question au LLM avec la liste des outils connus.','messages + tools[]'],
+ ['L','H','Demande d\'outil','Le LLM ne répond pas encore : il demande l\'outil soldeRestant. Il n\'exécute rien lui-même.','{"tool":"soldeRestant","args":{"eleveId":12}}'],
+ ['H','C','Délégation','Le Host confie l\'appel à son client MCP, qui parle le protocole.','tools/call'],
+ ['C','S','Requête MCP','Le client envoie une requête JSON-RPC au serveur MCP.','{"method":"tools/call"}'],
+ ['S','D','Accès données','Le serveur lit la base de gestion scolaire (Projet 1).','SELECT solde FROM ...'],
+ ['D','S','Résultat','La base répond au serveur.','150000'],
+ ['S','H','Réponse MCP','Le résultat remonte jusqu\'au Host, puis au LLM qui formule la réponse finale.','{"content":[{"type":"text","text":"150000"}]}']]},
+{t:'2. Initialisation',n:['C','S'],note:'Spec 2025-11-25 : poignée de main avec session. La révision 2026-07-28 (protocol=MODERN dans Spring AI, expérimentale) supprime ce handshake.',q:['Quel message termine le handshake ?','notifications/initialized','tools/call'],
+ s:[['C','S','initialize','Le client se présente et propose une version du protocole et ses capacités.',J({jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'host-scolaire',version:'1.0.0'}}})],
+ ['S','C','Résultat','Le serveur répond avec la version retenue, ses capacités et son identité.',J({jsonrpc:'2.0',id:1,result:{protocolVersion:'2025-11-25',capabilities:{tools:{listChanged:true}},serverInfo:{name:'mcp-scolaire',version:'1.0.0'}}})],
+ ['C','S','initialized','Le client confirme : la notification n\'a pas d\'id, donc pas de réponse. La connexion est prête.',J({jsonrpc:'2.0',method:'notifications/initialized'})]]},
+{t:'3. Découverte des outils',n:['C','S'],note:'Le client découvre dynamiquement ce que le serveur sait faire : le schéma des paramètres guide le LLM.',q:['Quelle méthode liste les outils ?','tools/list','initialize'],
+ s:[['C','S','tools/list','Le client demande la liste des outils disponibles.',J({jsonrpc:'2.0',id:2,method:'tools/list'})],
+ ['S','C','Catalogue','Chaque outil a un nom, une description et un schéma JSON de ses entrées.',J({jsonrpc:'2.0',id:2,result:{tools:[{name:'soldeRestant',description:'Solde de scolarité restant, en FCFA',inputSchema:{type:'object',properties:{eleveId:{type:'integer'}},required:['eleveId']}}]}})]]},
+{t:'4. Appel d\'un outil',n:['C','S','D'],note:'Le champ id relie réponse et requête. isError distingue une erreur métier d\'une erreur de protocole.',q:['À quoi sert le champ id ?','À relier une réponse à sa requête','À identifier l\'élève'],
+ s:[['C','S','tools/call','Le client invoque l\'outil avec ses arguments.',J({jsonrpc:'2.0',id:3,method:'tools/call',params:{name:'soldeRestant',arguments:{eleveId:12}}})],
+ ['S','D','Requête SQL','Le serveur exécute la logique métier (service Spring, repository JPA).','SELECT solde FROM frais WHERE eleve_id = 12'],
+ ['D','S','Données','La base renvoie la valeur.','150000'],
+ ['S','C','Résultat','Le résultat est emballé dans un contenu texte.',J({jsonrpc:'2.0',id:3,result:{content:[{type:'text',text:'150000'}],isError:false}})]]},
+{t:'5. Transports',n:['H','C','S'],note:'STDIO : processus local, messages sur stdin/stdout. Streamable HTTP : un endpoint HTTP, recommandé pour un serveur distant (SSE est déprécié dans Spring AI).',q:['Quel transport pour un serveur distant ?','Streamable HTTP','STDIO'],
+ s:[['H','C','Choix du transport','Le Host choisit : STDIO (le serveur est lancé en sous-processus) ou HTTP (le serveur tourne ailleurs).','spring.ai.mcp.client.stdio... ou streamable-http'],
+ ['C','S','STDIO','Messages JSON-RPC séparés par des sauts de ligne sur l\'entrée standard.','stdin  -> {"jsonrpc":"2.0","id":1,...}'],
+ ['S','C','Réponse STDIO','Le serveur répond sur la sortie standard. Les logs vont sur stderr.','stdout <- {"jsonrpc":"2.0","id":1,...}'],
+ ['C','S','Streamable HTTP','Chaque message est un POST sur un endpoint unique (par exemple /mcp).','POST /mcp  Content-Type: application/json'],
+ ['S','C','Réponse HTTP','La réponse revient en JSON ou en flux, avec un identifiant de session si le serveur en gère.','200 OK  (MCP-Session-Id: ...)']]},
+{t:'6. Erreurs et sécurité',n:['U','H','C','S'],note:'Une action sensible exige une validation humaine côté Host, et les droits se vérifient dans le serveur, jamais seulement dans le prompt.',q:['Où vérifier les droits ?','Dans le serveur MCP','Dans le prompt'],
+ s:[['C','S','Appel invalide','Le client envoie un paramètre du mauvais type.',J({jsonrpc:'2.0',id:4,method:'tools/call',params:{name:'soldeRestant',arguments:{eleveId:'abc'}}})],
+ ['S','C','Erreur de protocole','Le serveur valide et rejette avec un code JSON-RPC (-32602 : paramètres invalides).',J({jsonrpc:'2.0',id:4,error:{code:-32602,message:'eleveId doit être un entier'}})],
+ ['H','U','Confirmation','Pour « annuler un paiement », le Host demande d\'abord l\'accord de l\'utilisateur (human-in-the-loop).','Confirmer l\'annulation du paiement n° 88 ?'],
+ ['U','H','Accord','Sans accord explicite, l\'outil n\'est jamais appelé.','OUI'],
+ ['H','S','Appel autorisé','Le jeton d\'authentification du Host est transmis ; le serveur contrôle ses permissions.','Authorization: Bearer <jeton>']]}
+];
+let L=0,k=-1,timer=null,busy=false;const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const x in a)e.setAttribute(x,a[x]);if(p)p.appendChild(e);return e};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function draw(){const g=$('#svg');g.innerHTML='';const ls=LESSONS[L];const used=new Set();ls.s.forEach(s=>used.add(s[0]+s[1]));
+ used.forEach(u=>{const a=N[u[0]],b=N[u[1]];mk('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:'ed','data-e':u},g)});
+ ls.n.forEach(i=>{const [x,y,t]=N[i];const e=mk('g',{class:'nd','data-n':i},g);mk('rect',{x:x-62,y:y-22,width:124,height:44,rx:10},e);const tx=mk('text',{x:x,y:y+5},e);tx.textContent=t});
+ mk('text',{x:400,y:290,class:'lb',id:'lab'},g);mk('circle',{r:9,class:'pk',id:'pk',cx:-20,cy:-20},g)}
+function tabs(){$('#tabs').innerHTML='';LESSONS.forEach((l,i)=>{const b=document.createElement('button');b.textContent=l.t;b.className=i===L?'on':'';b.onclick=()=>{stop();L=i;k=-1;render()};$('#tabs').appendChild(b)})}
+function render(){tabs();draw();const ls=LESSONS[L];$('#dots').innerHTML='';ls.s.forEach((_,i)=>{const d=document.createElement('i');d.onclick=()=>{stop();show(i,false)};$('#dots').appendChild(d)});
+ const q=ls.q;$('#qz').innerHTML='<div class="t">Vérifiez-vous</div>'+q[0]+'<div class="q"><button class="b g">'+q[1]+'</button><button class="b g">'+q[2]+'</button><div class="r"></div></div>';
+ const bs=$('#qz').querySelectorAll('button');bs.forEach((b,i)=>b.onclick=()=>{$('#qz .r').textContent=i===0?'Correct.':'Pas tout à fait : '+q[1];$('#qz .r').style.color=i===0?'var(--ok)':'var(--ko)'});
+ $('#ex').innerHTML='<div class="t">'+ls.t+'</div><p>Cliquez sur « Suivant » pour démarrer.</p><div class="note">'+ls.note+'</div>';upd()}
+function upd(){const n=LESSONS[L].s.length;$('#pv').disabled=k<=0;$('#nx').disabled=k>=n-1;document.querySelectorAll('#dots i').forEach((d,i)=>d.className=i===k?'on':i<k?'d':'')}
+function show(i,anim=true){k=i;const ls=LESSONS[L],s=ls.s[i],a=N[s[0]],b=N[s[1]];
+ document.querySelectorAll('.nd').forEach(n=>n.classList.toggle('on',n.dataset.n===s[0]||n.dataset.n===s[1]));
+ document.querySelectorAll('.ed').forEach(e=>e.classList.toggle('on',e.dataset.e===s[0]+s[1]||e.dataset.e===s[1]+s[0]));
+ $('#lab').textContent=s[2];$('#lab').setAttribute('x',(a[0]+b[0])/2);$('#lab').setAttribute('y',Math.min(a[1],b[1])-34>10?Math.min(a[1],b[1])-34:(a[1]+b[1])/2-14);
+ const p=$('#pk');const t0=performance.now(),D=anim?800:1;busy=true;
+ const f=now=>{const r=Math.min((now-t0)/D,1),e=r<.5?2*r*r:1-Math.pow(-2*r+2,2)/2;p.setAttribute('cx',a[0]+(b[0]-a[0])*e);p.setAttribute('cy',a[1]+(b[1]-a[1])*e);if(r<1)requestAnimationFrame(f);else busy=false};requestAnimationFrame(f);
+ $('#ex').className='card';void $('#ex').offsetWidth;$('#ex').className='card ex';
+ $('#ex').innerHTML='<div class="t">Étape '+(i+1)+' / '+ls.s.length+' : '+esc(s[2])+'</div><p>'+esc(s[3])+'</p><pre>'+esc(s[4])+'</pre><div class="note">'+ls.note+'</div>';upd()}
+function stop(){clearInterval(timer);timer=null;$('#ap').textContent='Lecture auto'}
+$('#nx').onclick=()=>{stop();show(k+1)};$('#pv').onclick=()=>{stop();show(k-1,false)};
+$('#ap').onclick=()=>{if(timer)return stop();$('#ap').textContent='Pause';if(k>=LESSONS[L].s.length-1)k=-1;show(++k);timer=setInterval(()=>{if(k>=LESSONS[L].s.length-1)return stop();show(k+1)},2600)};
+render();
+</script></body></html>

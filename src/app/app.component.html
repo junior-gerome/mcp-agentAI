@@ -1,0 +1,39 @@
+<header class="topbar">
+  <button class="ghost-btn menu-btn" (click)="toggleSide()" aria-label="Menu">?</button>
+  <a class="brand" routerLink="/" (click)="closeSide()" style="text-decoration:none;color:inherit">
+    <div class="logo">?</div>
+    <div>MCP &amp; AI Agents Academy<small>De d?butant ? expert ? Java / Spring Boot</small></div>
+  </a>
+  <div class="spacer"></div>
+  <div class="pill progress-pill"><span class="hide-sm">Progression</span> <div class="progress-track"><div class="progress-fill" [style.width.%]="pct()"></div></div> <strong>{{pct()}}%</strong></div>
+  <button class="ghost-btn" (click)="reset()" title="R?initialiser la progression">R?initialiser</button>
+</header>
+<div class="overlay" [class.show]="sideOpen" (click)="closeSide()"></div>
+<div class="app">
+  <aside class="sidebar" [class.open]="sideOpen">
+    <div class="side-head"><h2>Parcours de formation</h2><p>10 modules ? {{total}} le?ons ? projets &amp; glossaire. Suivez l'ordre pour une progression solide.</p></div>
+    <nav>
+      <div class="nav-group open" *ngFor="let m of modules; let mi = index">
+        <div class="nav-group-label">
+          <div class="nav-group-left">
+            <div class="mod-icon" [style.background]="m.color+'1f'" [style.color]="m.color">{{m.icon}}</div>
+            <div><div class="nav-group-title">{{mi+1}}. {{m.title}}</div>
+            <div class="nav-group-meta">{{modDone(m)}}/{{m.lessons.length}} le?ons</div></div>
+          </div>
+        </div>
+        <div class="mod-progress"><span [style.width.%]="modPct(m)"></span></div>
+        <div class="nav-lessons">
+          <a class="nav-lesson" *ngFor="let l of m.lessons; let li=index" [routerLink]="['/lesson', m.slug, l.slug]" routerLinkActive="active" (click)="closeSide()" [class.done]="prog.isDone(l.id)">
+            <span class="nav-dot">{{prog.isDone(l.id) ? '?' : (li+1)}}</span>
+            <span>{{l.title}}</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+      <a class="nav-lesson" routerLink="/projects" routerLinkActive="active" (click)="closeSide()"><span class="nav-dot" style="border-radius:6px">P</span><span>Projets pratiques</span></a>
+      <a class="nav-lesson" routerLink="/glossary" routerLinkActive="active" (click)="closeSide()"><span class="nav-dot" style="border-radius:6px">G</span><span>Glossaire</span></a>
+    </div>
+  </aside>
+  <main class="main"><router-outlet></router-outlet></main>
+</div>

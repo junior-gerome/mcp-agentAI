@@ -1,0 +1,105 @@
+<div class="page-head" *ngIf="les">
+  <div>
+    <div class="breadcrumb"><span>Module {{(modIdx+1).toString().padStart(2,'0')}}</span> › <span>{{mod.title}}</span> › <span>Leçon {{lesIdx+1}}</span></div>
+    <h1>{{les.title}}</h1>
+    <p class="subtitle">{{les.objective}}</p>
+  </div>
+  <div class="head-actions">
+    <span class="pill">⏱ {{les.duration}}</span>
+    <button class="btn" [class.ok]="prog.isDone(les.id)" (click)="markDone()">{{prog.isDone(les.id) ? '✓ Leçon terminée' : 'Marquer comme terminée'}}</button>
+  </div>
+</div>
+
+<div class="content-grid" *ngIf="les">
+  <div class="lesson-body">
+    <div class="section-card">
+      <div class="sec-h" (click)="($any($event.currentTarget).parentElement).classList.toggle('collapsed')"><h3><span class="sec-num">1</span>Objectif pédagogique</h3><span class="chev">▾</span></div>
+      <div class="sec-b"><p>{{les.objective}}</p></div>
+    </div>
+
+    <div class="section-card">
+      <div class="sec-h" (click)="($any($event.currentTarget).parentElement).classList.toggle('collapsed')"><h3><span class="sec-num">2</span>Le problème à résoudre</h3><span class="chev">▾</span></div>
+      <div class="sec-b"><p>{{les.problem}}</p><p style="margin-top:10px"><strong>Pourquoi c'est important :</strong> {{les.why}}</p></div>
+    </div>
+
+    <div class="section-card">
+      <div class="sec-h" (click)="($any($event.currentTarget).parentElement).classList.toggle('collapsed')"><h3><span class="sec-num">3</span>Explication simple</h3><span class="chev">▾</span></div>
+      <div class="sec-b"><p>{{les.simple}}</p></div>
+    </div>
+
+    <div class="section-card">
+      <div class="sec-h" (click)="($any($event.currentTarget).parentElement).classList.toggle('collapsed')"><h3><span class="sec-num">4</span>Analogie</h3><span class="chev">▾</span></div>
+      <div class="sec-b"><div class="callout analogy"><div class="label">Analogie du quotidien</div><p style="margin:0">{{les.analogy}}</p></div></div>
+    </div>
+
+    <div class="section-card">
+      <div class="sec-h" (click)="($any($event.currentTarget).parentElement).classList.toggle('collapsed')"><h3><span class="sec-num">5</span>Comment ça marche (technique)</h3><span class="chev">▾</span></div>
+      <div class="sec-b"><p>{{les.technical}}</p></div>
+    </div>
+
+    <div class="section-card" *ngIf="les.architecture?.length">
+      <div class="sec-h" (click)="($any($event.currentTarget).parentElement).classList.toggle('collapsed')"><h3><span class="sec-num">6</span>Architecture / flux</h3><span class="chev">▾</span></div>
+      <div class="sec-b"><div class="arch-box">{{les.architecture.join('\n')}}</div></div>
+    </div>
+
+    <div class="section-card">
+      <div class="sec-h" (click)="($any($event.currentTarget).parentElement).classList.toggle('collapsed')"><h3><span class="sec-num">{{les.architecture?.length ? 7 : 6}}</span>Exemple concret (gestion scolaire)</h3><span class="chev">▾</span></div>
+      <div class="sec-b"><p>{{les.example}}</p></div>
+    </div>
+
+    <div class="section-card">
+      <div class="sec-h" (click)="($any($event.currentTarget).parentElement).classList.toggle('collapsed')"><h3><span class="sec-num">{{les.architecture?.length ? 8 : 7}}</span>Implémentation Java / Spring Boot</h3><span class="chev">▾</span></div>
+      <div class="sec-b">
+        <ng-container *ngIf="les.code; else noCode">
+          <p style="margin-bottom:8px;color:var(--mut)">Exemple aligné avec Spring Boot / Spring AI (à adapter selon votre version de dépendance).</p>
+          <div class="code-wrap"><button class="copy-btn" (click)="copy(les.code)">Copier</button><pre class="code">{{les.code}}</pre></div>
+          <p style="margin-top:12px" *ngIf="les.codeExp"><strong>Lecture du code :</strong> {{les.codeExp}}</p>
+        </ng-container>
+        <ng-template #noCode><p>{{les.codeExp || 'Ce concept sera implémenté en Java/Spring Boot dans les modules pratiques (5 à 8).'}}</p></ng-template>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="sec-h" (click)="($any($event.currentTarget).parentElement).classList.toggle('collapsed')"><h3><span class="sec-num">{{les.architecture?.length ? 9 : 8}}</span>Erreurs fréquentes &amp; bonnes pratiques</h3><span class="chev">▾</span></div>
+      <div class="sec-b">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div><h4 style="margin:0 0 8px;font-size:13px;color:#dc2626">Erreurs fréquentes</h4><ul><li *ngFor="let e of les.errors">{{e}}</li></ul></div>
+          <div><h4 style="margin:0 0 8px;font-size:13px;color:#16a34a">Bonnes pratiques</h4><ul><li *ngFor="let e of les.practices">{{e}}</li></ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="sec-h" (click)="($any($event.currentTarget).parentElement).classList.toggle('collapsed')"><h3><span class="sec-num">{{les.architecture?.length ? 10 : 9}}</span>Exercice</h3><span class="chev">▾</span></div>
+      <div class="sec-b">
+        <p><strong>À faire :</strong> {{les.exercise}}</p>
+        <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;color:var(--ac)">Voir la correction</summary>
+          <div style="margin-top:10px;padding:12px;background:var(--bg2);border-radius:8px">{{les.correction}}</div>
+        </details>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="sec-h" (click)="($any($event.currentTarget).parentElement).classList.toggle('collapsed')"><h3><span class="sec-num">{{les.architecture?.length ? 11 : 10}}</span>Résumé &amp; validation</h3><span class="chev">▾</span></div>
+      <div class="sec-b">
+        <ul><li *ngFor="let s of les.summary">{{s}}</li></ul>
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+          <h4 style="margin:0 0 8px;font-size:13px">Questions de validation</h4>
+          <details style="margin:8px 0" *ngFor="let q of les.quiz; let i=index">
+            <summary style="cursor:pointer;font-size:13px"><strong>Q{{i+1}}.</strong> {{q.q}}</summary>
+            <div style="margin-top:6px;color:var(--mut);font-size:13px;padding-left:10px">→ {{q.a}}</div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram-col">
+    <app-diagram [d]="diagram" [uid]="'dg-'+les.id" [fallback]="!diagram" [fallbackText]="fallbackText" [fallbackNote]="fallbackNote"></app-diagram>
+  </div>
+</div>
+
+<div class="lesson-nav" *ngIf="les">
+  <button class="btn" (click)="goPrev()" [disabled]="!prev">← {{prev ? 'Leçon précédente' : 'Début'}}</button>
+  <button class="btn primary" (click)="goNext()" [disabled]="!next">{{next ? 'Leçon suivante →' : 'Parcours terminé'}}</button>
+</div>
