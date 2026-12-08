@@ -169,7 +169,12 @@ code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, Monaco, monospa
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 
 .section-card { margin-bottom: 14px; overflow: hidden; }
-.section-card .sec-h { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; user-select: none; }
+.section-card .sec-h {
+  width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line);
+  padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; cursor: pointer; user-select: none; text-align: left; color: inherit;
+}
+.section-card .sec-h:focus-visible { outline: 2px solid var(--ac); outline-offset: -2px; }
 .section-card .sec-h h3 { margin: 0; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
 .sec-num { width: 22px; height: 22px; border-radius: 7px; background: var(--acSoft); color: var(--ac); display: grid; place-items: center; font-size: 11px; font-weight: 800; flex: none; }
 .section-card .sec-b { padding: 16px 18px; }
@@ -191,6 +196,10 @@ pre.code {
   border: 1px solid var(--line); border-radius: 10px; overflow: auto;
   font-size: 12.5px; line-height: 1.7; color: var(--code);
 }
+.tok-comment { color: #94a3b8; font-style: italic; }
+.tok-string { color: #86efac; }
+.tok-annotation { color: #fcd34d; }
+.tok-keyword { color: #93c5fd; font-weight: 600; }
 .code-wrap { position: relative; }
 .copy-btn {
   position: absolute; top: 10px; right: 10px; padding: 5px 9px;

@@ -14,49 +14,68 @@
 
     <div class="content-grid">
       <div class="lesson-body">
-        <div class="section-card">
-          <div class="sec-h" (click)="toggleSection($event)"><h3><span class="sec-num">1</span>Objectif pédagogique</h3><span class="chev">▾</span></div>
+        <div class="section-card" [class.collapsed]="isCollapsed(1)">
+          <button type="button" class="sec-h" (click)="toggleSection(1)" [attr.aria-expanded]="!isCollapsed(1)">
+            <h3><span class="sec-num">1</span>Objectif pédagogique</h3><span class="chev">▾</span>
+          </button>
           <div class="sec-b"><p>{{l.objective}}</p></div>
         </div>
 
-        <div class="section-card">
-          <div class="sec-h" (click)="toggleSection($event)"><h3><span class="sec-num">2</span>Le problème à résoudre</h3><span class="chev">▾</span></div>
+        <div class="section-card" [class.collapsed]="isCollapsed(2)">
+          <button type="button" class="sec-h" (click)="toggleSection(2)" [attr.aria-expanded]="!isCollapsed(2)">
+            <h3><span class="sec-num">2</span>Le problème à résoudre</h3><span class="chev">▾</span>
+          </button>
           <div class="sec-b"><p>{{l.problem}}</p><p style="margin-top:10px"><strong>Pourquoi c'est important :</strong> {{l.why}}</p></div>
         </div>
 
-        <div class="section-card">
-          <div class="sec-h" (click)="toggleSection($event)"><h3><span class="sec-num">3</span>Explication simple</h3><span class="chev">▾</span></div>
+        <div class="section-card" [class.collapsed]="isCollapsed(3)">
+          <button type="button" class="sec-h" (click)="toggleSection(3)" [attr.aria-expanded]="!isCollapsed(3)">
+            <h3><span class="sec-num">3</span>Explication simple</h3><span class="chev">▾</span>
+          </button>
           <div class="sec-b"><p>{{l.simple}}</p></div>
         </div>
 
-        <div class="section-card">
-          <div class="sec-h" (click)="toggleSection($event)"><h3><span class="sec-num">4</span>Analogie</h3><span class="chev">▾</span></div>
+        <div class="section-card" [class.collapsed]="isCollapsed(4)">
+          <button type="button" class="sec-h" (click)="toggleSection(4)" [attr.aria-expanded]="!isCollapsed(4)">
+            <h3><span class="sec-num">4</span>Analogie</h3><span class="chev">▾</span>
+          </button>
           <div class="sec-b"><div class="callout analogy"><div class="label">Analogie du quotidien</div><p style="margin:0">{{l.analogy}}</p></div></div>
         </div>
 
-        <div class="section-card">
-          <div class="sec-h" (click)="toggleSection($event)"><h3><span class="sec-num">5</span>Comment ça marche (technique)</h3><span class="chev">▾</span></div>
+        <div class="section-card" [class.collapsed]="isCollapsed(5)">
+          <button type="button" class="sec-h" (click)="toggleSection(5)" [attr.aria-expanded]="!isCollapsed(5)">
+            <h3><span class="sec-num">5</span>Comment ça marche (technique)</h3><span class="chev">▾</span>
+          </button>
           <div class="sec-b"><p>{{l.technical}}</p></div>
         </div>
 
         @if (l.architecture.length) {
-          <div class="section-card">
-            <div class="sec-h" (click)="toggleSection($event)"><h3><span class="sec-num">6</span>Architecture / flux</h3><span class="chev">▾</span></div>
+          <div class="section-card" [class.collapsed]="isCollapsed(6)">
+            <button type="button" class="sec-h" (click)="toggleSection(6)" [attr.aria-expanded]="!isCollapsed(6)">
+              <h3><span class="sec-num">6</span>Architecture / flux</h3><span class="chev">▾</span>
+            </button>
             <div class="sec-b"><div class="arch-box">{{l.architecture.join('\n')}}</div></div>
           </div>
         }
 
-        <div class="section-card">
-          <div class="sec-h" (click)="toggleSection($event)"><h3><span class="sec-num">{{l.architecture.length ? 7 : 6}}</span>Exemple concret (gestion scolaire)</h3><span class="chev">▾</span></div>
+        <div class="section-card" [class.collapsed]="isCollapsed(7)">
+          <button type="button" class="sec-h" (click)="toggleSection(7)" [attr.aria-expanded]="!isCollapsed(7)">
+            <h3><span class="sec-num">{{l.architecture.length ? 7 : 6}}</span>Exemple concret (gestion scolaire)</h3><span class="chev">▾</span>
+          </button>
           <div class="sec-b"><p>{{l.example}}</p></div>
         </div>
 
-        <div class="section-card">
-          <div class="sec-h" (click)="toggleSection($event)"><h3><span class="sec-num">{{l.architecture.length ? 8 : 7}}</span>Implémentation Java / Spring Boot</h3><span class="chev">▾</span></div>
+        <div class="section-card" [class.collapsed]="isCollapsed(8)">
+          <button type="button" class="sec-h" (click)="toggleSection(8)" [attr.aria-expanded]="!isCollapsed(8)">
+            <h3><span class="sec-num">{{l.architecture.length ? 8 : 7}}</span>Implémentation Java / Spring Boot</h3><span class="chev">▾</span>
+          </button>
           <div class="sec-b">
             @if (l.code) {
               <p style="margin-bottom:8px;color:var(--mut)">Exemple aligné avec Spring Boot / Spring AI (à adapter selon votre version de dépendance).</p>
-              <div class="code-wrap"><button class="copy-btn" (click)="copy(l.code)">Copier</button><pre class="code" [innerHTML]="highlightedCode()"></pre></div>
+              <div class="code-wrap">
+                <button class="copy-btn" (click)="copy(l.code)">Copier</button>
+                <pre class="code">@for (tok of codeTokens(); track $index) {@if (tok.kind === 'plain') {{{tok.text}}} @else {<span [class]="'tok-' + tok.kind">{{tok.text}}</span>}}</pre>
+              </div>
               @if (l.codeExp) {
                 <p style="margin-top:12px"><strong>Lecture du code :</strong> {{l.codeExp}}</p>
               }
@@ -66,8 +85,10 @@
           </div>
         </div>
 
-        <div class="section-card">
-          <div class="sec-h" (click)="toggleSection($event)"><h3><span class="sec-num">{{l.architecture.length ? 9 : 8}}</span>Erreurs fréquentes &amp; bonnes pratiques</h3><span class="chev">▾</span></div>
+        <div class="section-card" [class.collapsed]="isCollapsed(9)">
+          <button type="button" class="sec-h" (click)="toggleSection(9)" [attr.aria-expanded]="!isCollapsed(9)">
+            <h3><span class="sec-num">{{l.architecture.length ? 9 : 8}}</span>Erreurs fréquentes &amp; bonnes pratiques</h3><span class="chev">▾</span>
+          </button>
           <div class="sec-b">
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
               <div><h4 style="margin:0 0 8px;font-size:13px;color:#dc2626">Erreurs fréquentes</h4><ul>@for (e of l.errors; track $index) {<li>{{e}}</li>}</ul></div>
@@ -76,8 +97,10 @@
           </div>
         </div>
 
-        <div class="section-card">
-          <div class="sec-h" (click)="toggleSection($event)"><h3><span class="sec-num">{{l.architecture.length ? 10 : 9}}</span>Exercice</h3><span class="chev">▾</span></div>
+        <div class="section-card" [class.collapsed]="isCollapsed(10)">
+          <button type="button" class="sec-h" (click)="toggleSection(10)" [attr.aria-expanded]="!isCollapsed(10)">
+            <h3><span class="sec-num">{{l.architecture.length ? 10 : 9}}</span>Exercice</h3><span class="chev">▾</span>
+          </button>
           <div class="sec-b">
             <p><strong>À faire :</strong> {{l.exercise}}</p>
             <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;color:var(--ac)">Voir la correction</summary>
@@ -86,8 +109,10 @@
           </div>
         </div>
 
-        <div class="section-card">
-          <div class="sec-h" (click)="toggleSection($event)"><h3><span class="sec-num">{{l.architecture.length ? 11 : 10}}</span>Résumé &amp; validation</h3><span class="chev">▾</span></div>
+        <div class="section-card" [class.collapsed]="isCollapsed(11)">
+          <button type="button" class="sec-h" (click)="toggleSection(11)" [attr.aria-expanded]="!isCollapsed(11)">
+            <h3><span class="sec-num">{{l.architecture.length ? 11 : 10}}</span>Résumé &amp; validation</h3><span class="chev">▾</span>
+          </button>
           <div class="sec-b">
             <ul>@for (s of l.summary; track $index) {<li>{{s}}</li>}</ul>
             <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">

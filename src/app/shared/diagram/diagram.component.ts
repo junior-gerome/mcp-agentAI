@@ -75,7 +75,7 @@ function classifyNode(label: string): NodeVisual {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (d(); as diag) {
-      <div class="card diagram-card">
+      <div class="card diagram-card" tabindex="0" (keydown)="onKeyDown($event)">
         <div class="dg-head">
           <div>
             <h3>{{diag.title}}</h3>
@@ -85,7 +85,7 @@ function classifyNode(label: string): NodeVisual {
         </div>
 
         <div class="dg-canvas">
-          <svg [attr.viewBox]="'0 0 760 320'" role="img" [attr.aria-label]="diag.title">
+          <svg [attr.viewBox]="'-24 0 808 320'" role="img" [attr.aria-label]="diag.title">
             <defs>
               <marker [id]="'arrow-' + uid()" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto">
                 <path d="M0,0 L10,4 L0,8 z" fill="#94a3b8"/>
@@ -289,10 +289,12 @@ export class DiagramComponent {
 
   readonly links = computed<DiagramLink[]>(() => {
     const diag = this.d();
+    const nodes = this.nodeMap();
     if (!diag) return [];
     const seen = new Set<string>();
     const result: DiagramLink[] = [];
     for (const s of diag.steps) {
+      if (!nodes[s[0]] || !nodes[s[1]]) continue;
       const k = `${s[0]}-${s[1]}`;
       if (seen.has(k) || s[0] === s[1]) continue;
       seen.add(k);
@@ -451,5 +453,21 @@ export class DiagramComponent {
   answer(i: number): void {
     if (this.answered() >= 0) return;
     this.answered.set(i);
+  }
+
+  onKeyDown(event: KeyboardEvent): void {
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.next();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.prev();
+    } else if (event.key === ' ') {
+      const target = event.target as HTMLElement | null;
+      if (target?.tagName !== 'BUTTON') {
+        event.preventDefault();
+        this.togglePlay();
+      }
+    }
   }
 }

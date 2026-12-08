@@ -6,18 +6,47 @@ import {
   signal
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DiagramDef, Lesson, LessonWithModule, Module } from '../../core/models/course.model';
 import { CourseService } from '../../core/services/course.service';
 import { ProgressService } from '../../core/services/progress.service';
 import { DiagramComponent } from '../../shared/diagram/diagram.component';
 
+export type CodeTokenKind = 'plain' | 'comment' | 'string' | 'annotation' | 'keyword';
+
+export interface CodeToken {
+  text: string;
+  kind: CodeTokenKind;
+}
+
 const CODE_TOKEN_RE =
   /(#[^\n]*|\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(@[A-Za-z_]\w*)|\b(public|private|protected|class|interface|record|enum|return|if|else|for|while|new|throw|throws|void|long|int|boolean|var|final|static|import|package|true|false|null|try|catch)\b/g;
 
-function escapeHtml(raw: string): string {
-  return raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+export function tokenizeCode(raw: string): CodeToken[] {
+  if (!raw) return [];
+  const tokens: CodeToken[] = [];
+  let lastIndex = 0;
+
+  for (const match of raw.matchAll(CODE_TOKEN_RE)) {
+    const idx = match.index ?? 0;
+    if (idx > lastIndex) {
+      tokens.push({ text: raw.slice(lastIndex, idx), kind: 'plain' });
+    }
+    const kind: CodeTokenKind = match[1]
+      ? 'comment'
+      : match[2]
+        ? 'string'
+        : match[3]
+          ? 'annotation'
+          : 'keyword';
+    tokens.push({ text: match[0], kind });
+    lastIndex = idx + match[0].length;
+  }
+
+  if (lastIndex < raw.length) {
+    tokens.push({ text: raw.slice(lastIndex), kind: 'plain' });
+  }
+  return tokens;
 }
 
 @Component({
@@ -32,7 +61,6 @@ export class LessonComponent {
   readonly prog = inject(ProgressService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly sanitizer = inject(DomSanitizer);
 
   readonly mod = signal<Module | undefined>(undefined);
   readonly les = signal<Lesson | undefined>(undefined);
@@ -41,6 +69,7 @@ export class LessonComponent {
   readonly modIdx = signal(0);
   readonly lesIdx = signal(0);
   readonly quizChecked = signal<Record<number, boolean>>({});
+  readonly collapsedSections = signal<Record<number, boolean>>({});
 
   readonly quizScore = computed(
     () => Object.values(this.quizChecked()).filter(Boolean).length
@@ -51,22 +80,7 @@ export class LessonComponent {
     return key ? (this.course.diagrams[key] ?? null) : null;
   });
 
-  readonly highlightedCode = computed<SafeHtml>(() => {
-    const raw = this.les()?.code;
-    if (!raw) return '';
-    const escaped = escapeHtml(raw);
-    const html = escaped.replace(
-      CODE_TOKEN_RE,
-      (match, comment, str, annotation, keyword) => {
-        if (comment) return `<span style="color:#94a3b8;font-style:italic">${comment}</span>`;
-        if (str) return `<span style="color:#86efac">${str}</span>`;
-        if (annotation) return `<span style="color:#fcd34d">${annotation}</span>`;
-        if (keyword) return `<span style="color:#93c5fd;font-weight:600">${keyword}</span>`;
-        return match;
-      }
-    );
-    return this.sanitizer.bypassSecurityTrustHtml(html);
-  });
+  readonly codeTokens = computed<CodeToken[]>(() => tokenizeCode(this.les()?.code ?? ''));
 
   readonly fallbackText = computed(() => {
     const l = this.les();
@@ -100,15 +114,19 @@ export class LessonComponent {
     this.prev.set(pn.prev);
     this.next.set(pn.next);
     this.quizChecked.set({});
+    this.collapsedSections.set({});
   }
 
   toggleQuizItem(index: number): void {
     this.quizChecked.update((map) => ({ ...map, [index]: !map[index] }));
   }
 
-  toggleSection(event: Event): void {
-    const target = event.currentTarget as HTMLElement | null;
-    target?.parentElement?.classList.toggle('collapsed');
+  toggleSection(sectionId: number): void {
+    this.collapsedSections.update((map) => ({ ...map, [sectionId]: !map[sectionId] }));
+  }
+
+  isCollapsed(sectionId: number): boolean {
+    return !!this.collapsedSections()[sectionId];
   }
 
   markDone(): void {
