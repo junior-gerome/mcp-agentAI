@@ -1,6 +1,6 @@
 # McpAcademy
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.21.
+This project uses [Angular](https://angular.dev/) version 21.
 
 ## Development server
 

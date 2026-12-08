@@ -1,34 +1,58 @@
 <header class="topbar">
-  <button class="ghost-btn menu-btn" (click)="toggleSide()" aria-label="Menu">?</button>
+  <button class="ghost-btn menu-btn" (click)="toggleSide()" aria-label="Menu">☰</button>
   <a class="brand" routerLink="/" (click)="closeSide()" style="text-decoration:none;color:inherit">
-    <div class="logo">?</div>
-    <div>MCP &amp; AI Agents Academy<small>De d?butant ? expert ? Java / Spring Boot</small></div>
+    <div class="logo">M</div>
+    <div>MCP &amp; AI Agents Academy<small>De débutant à expert · Java / Spring Boot</small></div>
   </a>
+  <nav class="top-nav" aria-label="Navigation principale">
+    <a class="top-tab" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Apprendre</a>
+    <a class="top-tab" routerLink="/projects" routerLinkActive="active">Projets</a>
+    <a class="top-tab" routerLink="/glossary" routerLinkActive="active">Glossaire</a>
+  </nav>
   <div class="spacer"></div>
   <div class="pill progress-pill"><span class="hide-sm">Progression</span> <div class="progress-track"><div class="progress-fill" [style.width.%]="pct()"></div></div> <strong>{{pct()}}%</strong></div>
-  <button class="ghost-btn" (click)="reset()" title="R?initialiser la progression">R?initialiser</button>
+  <button class="ghost-btn" (click)="theme.toggle()" [attr.aria-label]="theme.theme() === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'" title="Basculer thème clair/sombre">
+    {{theme.theme() === 'dark' ? '☀️ Clair' : '🌙 Sombre'}}
+  </button>
+  <button class="ghost-btn" (click)="reset()" title="Réinitialiser la progression">Réinitialiser</button>
 </header>
-<div class="overlay" [class.show]="sideOpen" (click)="closeSide()"></div>
+<div class="overlay" [class.show]="sideOpen()" (click)="closeSide()"></div>
 <div class="app">
-  <aside class="sidebar" [class.open]="sideOpen">
-    <div class="side-head"><h2>Parcours de formation</h2><p>10 modules ? {{total}} le?ons ? projets &amp; glossaire. Suivez l'ordre pour une progression solide.</p></div>
+  <aside class="sidebar" [class.open]="sideOpen()">
+    <div class="side-head">
+      <h2>Parcours de formation</h2>
+      <p>10 modules · {{total}} leçons · projets &amp; glossaire. Suivez l'ordre pour une progression solide.</p>
+      <input
+        type="search"
+        [value]="searchQuery()"
+        (input)="onSearch($event)"
+        placeholder="Rechercher une leçon..."
+        aria-label="Rechercher une leçon"
+        style="width:100%;margin-top:10px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:inherit;font-size:12px;box-sizing:border-box" />
+    </div>
     <nav>
-      <div class="nav-group open" *ngFor="let m of modules; let mi = index">
-        <div class="nav-group-label">
-          <div class="nav-group-left">
-            <div class="mod-icon" [style.background]="m.color+'1f'" [style.color]="m.color">{{m.icon}}</div>
-            <div><div class="nav-group-title">{{mi+1}}. {{m.title}}</div>
-            <div class="nav-group-meta">{{modDone(m)}}/{{m.lessons.length}} le?ons</div></div>
+      @for (m of filteredModules(); track m.id; let mi = $index) {
+        <div class="nav-group open">
+          <div class="nav-group-label">
+            <div class="nav-group-left">
+              <div class="mod-icon" [style.background]="m.color+'1f'" [style.color]="m.color">{{m.icon}}</div>
+              <div><div class="nav-group-title">{{m.title}}</div>
+              <div class="nav-group-meta">{{modDone(m)}}/{{m.lessons.length}} leçons</div></div>
+            </div>
+          </div>
+          <div class="mod-progress"><span [style.width.%]="modPct(m)"></span></div>
+          <div class="nav-lessons">
+            @for (l of m.lessons; track l.id; let li = $index) {
+              <a class="nav-lesson" [routerLink]="['/lesson', m.slug, l.slug]" routerLinkActive="active" (click)="closeSide()" [class.done]="prog.isDone(l.id)">
+                <span class="nav-dot">{{prog.isDone(l.id) ? '✓' : (li+1)}}</span>
+                <span>{{l.title}}</span>
+              </a>
+            }
           </div>
         </div>
-        <div class="mod-progress"><span [style.width.%]="modPct(m)"></span></div>
-        <div class="nav-lessons">
-          <a class="nav-lesson" *ngFor="let l of m.lessons; let li=index" [routerLink]="['/lesson', m.slug, l.slug]" routerLinkActive="active" (click)="closeSide()" [class.done]="prog.isDone(l.id)">
-            <span class="nav-dot">{{prog.isDone(l.id) ? '?' : (li+1)}}</span>
-            <span>{{l.title}}</span>
-          </a>
-        </div>
-      </div>
+      } @empty {
+        <p style="padding:12px;color:var(--mut);font-size:12px">Aucune leçon trouvée pour « {{searchQuery()}} ».</p>
+      }
     </nav>
     <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
       <a class="nav-lesson" routerLink="/projects" routerLinkActive="active" (click)="closeSide()"><span class="nav-dot" style="border-radius:6px">P</span><span>Projets pratiques</span></a>

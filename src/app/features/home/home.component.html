@@ -1,37 +1,39 @@
 <div class="hero">
-  <div class="kicker">Parcours interactif ? Java / Spring Boot</div>
-  <h1>Ma?trisez les <span class="grad">MCP &amp; Agents IA</span><br>du d?butant ? l'expert.</h1>
-  <p>Une formation pratique, progressive et visuelle. Comprenez les LLM, le Model Context Protocol, puis construisez des agents IA fiables avec Spring AI ? jusqu'au d?ploiement en production.</p>
+  <div class="kicker">Parcours interactif · Java / Spring Boot</div>
+  <h1>Maîtrisez les <span class="grad">MCP &amp; Agents IA</span><br>du débutant à l'expert.</h1>
+  <p>Une formation pratique, progressive et visuelle. Comprenez les LLM, le Model Context Protocol, puis construisez des agents IA fiables avec Spring AI — jusqu'au déploiement en production.</p>
   <div class="hero-stats">
     <div class="stat"><div class="v">10</div><div class="l">Modules</div></div>
-    <div class="stat"><div class="v">{{all.length}}</div><div class="l">Le?ons interactives</div></div>
+    <div class="stat"><div class="v">{{all.length}}</div><div class="l">Leçons interactives</div></div>
     <div class="stat"><div class="v">4</div><div class="l">Projets fil rouge</div></div>
     <div class="stat"><div class="v">{{pct()}}%</div><div class="l">Progression</div></div>
   </div>
   <div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap">
     <button class="btn primary" (click)="start()">Commencer le parcours</button>
-    <button class="btn" (click)="cont()">Reprendre l? o? j'en ?tais</button>
+    <button class="btn" (click)="cont()">Reprendre là où j'en étais</button>
   </div>
 </div>
 <div style="display:flex;align-items:end;justify-content:space-between;gap:12px;margin:6px 0 14px;flex-wrap:wrap">
-  <div><h2 style="margin:0;font-size:22px">Les modules</h2><p style="margin:4px 0 0;color:var(--mut);font-size:13px">Chaque module combine th?orie, diagramme anim?, code Java/Spring et exercice.</p></div>
+  <div><h2 style="margin:0;font-size:22px">Les modules</h2><p style="margin:4px 0 0;color:var(--mut);font-size:13px">Chaque module combine théorie, diagramme animé, code Java/Spring et exercice.</p></div>
 </div>
 <div class="modules-grid">
-  <a class="mod-card" *ngFor="let m of modules; let mi=index" [routerLink]="['/lesson', m.slug, m.lessons[0].slug]" style="text-decoration:none;color:inherit">
-    <div class="top">
-      <div class="ic" [style.background]="m.color+'1f'">{{m.icon}}</div>
-      <div style="min-width:0">
-        <h3>Module {{(mi+1).toString().padStart(2,'0')}} ? {{m.title}}</h3>
-        <div class="meta">{{m.lessons.length}} le?ons</div>
+  @for (m of modules; track m.id; let mi = $index) {
+    <a class="mod-card" [routerLink]="['/lesson', m.slug, m.lessons[0].slug]" style="text-decoration:none;color:inherit">
+      <div class="top">
+        <div class="ic" [style.background]="m.color+'1f'">{{m.icon}}</div>
+        <div style="min-width:0">
+          <h3>Module {{(mi+1).toString().padStart(2,'0')}} — {{m.title}}</h3>
+          <div class="meta">{{m.lessons.length}} leçons</div>
+        </div>
       </div>
-    </div>
-    <p>{{m.desc}}</p>
-    <div class="bar"><span [style.width.%]="modPct(m)"></span></div>
-    <div class="foot"><span>{{modPct(m)}}% compl?t?</span><span>Ouvrir ?</span></div>
-  </a>
+      <p>{{m.desc}}</p>
+      <div class="bar"><span [style.width.%]="modPct(m)"></span></div>
+      <div class="foot"><span>{{modPct(m)}}% complété</span><span>Ouvrir →</span></div>
+    </a>
+  }
 </div>
 <div style="margin-top:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">
-  <div class="card" style="padding:20px"><h3 style="margin:0 0 8px;font-size:16px">La m?thode</h3><p style="margin:0;color:var(--mut);font-size:13px">Chaque notion suit la s?quence : <strong>Pourquoi ? Quoi ? Comment ? Pratique ? Validation</strong>. Vous comprenez le m?canisme avant d'utiliser le framework.</p></div>
-  <div class="card" style="padding:20px"><h3 style="margin:0 0 8px;font-size:16px">Fil rouge concret</h3><p style="margin:0;color:var(--mut);font-size:13px">Un m?me cas m?tier vous accompagne : la <strong>gestion scolaire</strong> (?l?ves, paiements, notes). Vous construisez un serveur MCP, puis des agents, puis une plateforme multi-agents.</p></div>
-  <div class="card" style="padding:20px"><h3 style="margin:0 0 8px;font-size:16px">R?f?rence p?dagogique</h3><p style="margin:0;color:var(--mut);font-size:13px">Inspir? du principe de <em>Designed to Scale</em> : des diagrammes anim?s pas ? pas qui montrent le flux r?el entre composants, pas des sch?mas statiques.</p></div>
+  <div class="card" style="padding:20px"><h3 style="margin:0 0 8px;font-size:16px">La méthode</h3><p style="margin:0;color:var(--mut);font-size:13px">Chaque notion suit la séquence : <strong>Pourquoi · Quoi · Comment · Pratique · Validation</strong>. Vous comprenez le mécanisme avant d'utiliser le framework.</p></div>
+  <div class="card" style="padding:20px"><h3 style="margin:0 0 8px;font-size:16px">Fil rouge concret</h3><p style="margin:0;color:var(--mut);font-size:13px">Un même cas métier vous accompagne : la <strong>gestion scolaire</strong> (élèves, paiements, notes). Vous construisez un serveur MCP, puis des agents, puis une plateforme multi-agents.</p></div>
+  <div class="card" style="padding:20px"><h3 style="margin:0 0 8px;font-size:16px">Référence pédagogique</h3><p style="margin:0;color:var(--mut);font-size:13px">Inspiré du principe de <em>Designed to Scale</em> : des diagrammes animés pas à pas qui montrent le flux réel entre composants, pas des schémas statiques.</p></div>
 </div>
